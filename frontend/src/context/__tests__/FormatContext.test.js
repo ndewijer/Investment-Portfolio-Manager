@@ -36,6 +36,47 @@ const TestComponent = () => {
   );
 };
 
+/**
+ * Test component for edge case scenarios
+ *
+ * @returns {JSX.Element} Test component
+ */
+const EdgeCaseComponent = () => {
+  const { formatNumber, formatCurrency, formatPercentage } = useFormat();
+
+  return (
+    <div>
+      <div data-testid="zero">{formatNumber(0)}</div>
+      <div data-testid="null">{formatNumber(null)}</div>
+      <div data-testid="undefined">{formatNumber(undefined)}</div>
+      <div data-testid="zero-currency">{formatCurrency(0)}</div>
+      <div data-testid="null-currency">{formatCurrency(null)}</div>
+      <div data-testid="zero-percentage">{formatPercentage(0)}</div>
+      <div data-testid="string-number">{formatNumber('1234.56')}</div>
+      <div data-testid="negative">{formatNumber(-1234.56)}</div>
+    </div>
+  );
+};
+
+/**
+ * Test component for currency symbol positioning
+ *
+ * @returns {JSX.Element} Test component
+ */
+const CurrencySymbolComponent = () => {
+  const { formatCurrencyWithCode } = useFormat();
+
+  return (
+    <div>
+      <div data-testid="usd">{formatCurrencyWithCode(100, 'USD')}</div>
+      <div data-testid="eur">{formatCurrencyWithCode(100, 'EUR')}</div>
+      <div data-testid="sek">{formatCurrencyWithCode(100, 'SEK')}</div>
+      <div data-testid="chf">{formatCurrencyWithCode(100, 'CHF')}</div>
+      <div data-testid="gbp">{formatCurrencyWithCode(100, 'GBP')}</div>
+    </div>
+  );
+};
+
 describe('FormatContext', () => {
   describe('FormatProvider', () => {
     test('provides format context to children', () => {
@@ -240,28 +281,6 @@ describe('FormatContext', () => {
   });
 
   describe('Edge Cases', () => {
-    /**
-     * Test component for edge case scenarios
-     *
-     * @returns {JSX.Element} Test component
-     */
-    const EdgeCaseComponent = () => {
-      const { formatNumber, formatCurrency, formatPercentage } = useFormat();
-
-      return (
-        <div>
-          <div data-testid="zero">{formatNumber(0)}</div>
-          <div data-testid="null">{formatNumber(null)}</div>
-          <div data-testid="undefined">{formatNumber(undefined)}</div>
-          <div data-testid="zero-currency">{formatCurrency(0)}</div>
-          <div data-testid="null-currency">{formatCurrency(null)}</div>
-          <div data-testid="zero-percentage">{formatPercentage(0)}</div>
-          <div data-testid="string-number">{formatNumber('1234.56')}</div>
-          <div data-testid="negative">{formatNumber(-1234.56)}</div>
-        </div>
-      );
-    };
-
     test('handles zero values', () => {
       render(
         <FormatProvider>
@@ -317,25 +336,6 @@ describe('FormatContext', () => {
   });
 
   describe('Currency Symbol Positioning', () => {
-    /**
-     * Test component for currency symbol positioning
-     *
-     * @returns {JSX.Element} Test component
-     */
-    const CurrencySymbolComponent = () => {
-      const { formatCurrencyWithCode } = useFormat();
-
-      return (
-        <div>
-          <div data-testid="usd">{formatCurrencyWithCode(100, 'USD')}</div>
-          <div data-testid="eur">{formatCurrencyWithCode(100, 'EUR')}</div>
-          <div data-testid="sek">{formatCurrencyWithCode(100, 'SEK')}</div>
-          <div data-testid="chf">{formatCurrencyWithCode(100, 'CHF')}</div>
-          <div data-testid="gbp">{formatCurrencyWithCode(100, 'GBP')}</div>
-        </div>
-      );
-    };
-
     test('places USD symbol before amount', () => {
       render(
         <FormatProvider>

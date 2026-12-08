@@ -36,6 +36,6 @@ If you encounter these, fix them:
 
 ---
 
-**Last Updated**: 2026-07-15
-**Current Version**: 2.0.4
+**Last Updated**: 2026-12-08
+**Current Version**: 2.0.5
 **Philosophy**: Feature complete - only add what's needed
