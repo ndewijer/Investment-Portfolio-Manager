@@ -73,11 +73,14 @@ repos:
         exclude: ^backend/
 
   # Frontend linting
-  - repo: https://github.com/biomejs/pre-commit
-    rev: v2.4.4
+  # Uses the project's own Biome (frontend/package.json) so the hook can never
+  # drift from the version CI runs. Requires `pnpm install` in frontend/.
+  - repo: local
     hooks:
       - id: biome-check
-        additional_dependencies: ["@biomejs/biome@2.4.4"]
+        name: biome check
+        entry: frontend/node_modules/.bin/biome check --no-errors-on-unmatched --files-ignore-unknown=true
+        language: system
         files: ^frontend/src/.*\.(js|jsx|ts|tsx|css|json)$
 
   # Frontend unit testing

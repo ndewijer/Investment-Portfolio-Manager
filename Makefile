@@ -65,7 +65,9 @@ govulncheck:
 		echo "govulncheck not found. Installing..."; \
 		go install golang.org/x/vuln/cmd/govulncheck@latest; \
 	}
-	cd $(BACKEND_DIR) && govulncheck ./...
+	@# Scan against the toolchain pinned in go.mod, not whatever (possibly newer) Go is installed
+	@# locally; otherwise stdlib advisories for the pinned version are silently missed.
+	cd $(BACKEND_DIR) && GOTOOLCHAIN=go$$(go list -m -f '{{.GoVersion}}') govulncheck ./...
 
 # ─── Backend: Maintenance ───────────────────────────────────────────
 

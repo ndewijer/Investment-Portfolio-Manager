@@ -5,6 +5,32 @@ All notable changes to the Investment Portfolio Manager project will be document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-08
+
+Security patch release that consolidates all open Dependabot PRs and resolves all open Dependabot and `govulncheck` findings (backend and frontend).
+
+### Security
+- **Backend: Go toolchain 1.26.6 → 1.26.11** — Patches 10 Go standard-library advisories flagged by `govulncheck`: GO-2026-6809 (compromised intermediate certificates in `crypto/x509`), GO-2026-6617 (HTTP/2 HPACK encoder race crash), GO-2026-6603 / 6610 / 6611 / 6612 (HTTP/2 memory exhaustion, malformed framing headers, CPU exhaustion, flow-control refund), GO-2026-6605 / 6613 (HTTP/1 CONNECT desynchronization), GO-2026-6607 (malformed ECH extensions in `crypto/tls`), GO-2026-6608 (MIME header memory-limit bypass). Bumped in `go.mod`, the builder Dockerfile, and the CI `setup-go` steps
+- **Backend: `github.com/go-chi/chi/v5` 5.3.1 → 5.5.0** — Fixes client-IP spoofing in `ClientIPFromXFF` ([GHSA-j6qf-3m9c-vwj3](https://github.com/advisories/GHSA-j6qf-3m9c-vwj3)). The app does not call it; patched anyway ([#229](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/229))
+- **Frontend: resolved all 36 open Dependabot advisories** — Mostly in dev/build tooling. Fixed by the dependency bumps below plus `pnpm.overrides`: `undici` → 8.14.0 (via jsdom 30; 16 advisories incl. TLS certificate validation bypasses and cache poisoning), `vite` 8.3.8 (`server.fs` bypasses, bundled `launch-editor` command injection), `vitest`/`@vitest/mocker` 4.1.12 (path traversal, [GHSA-82fw-gwwq-j7x9](https://github.com/advisories/GHSA-82fw-gwwq-j7x9)), `follow-redirects` 1.16.3 (credential header leaks on redirect), `fast-uri` 3.1.9, `body-parser` 2.4.0, `source-map-js` 1.2.4, `http-proxy-middleware` 4.2.2, and `terser` 5.51.4. `cross-spawn` is no longer in the dependency tree. An extra `pnpm audit` finding, `serialize-javascript` → 7.1.4, is also patched. `pnpm audit` reports no known vulnerabilities
+
+### Fixed
+- **Dev server: every non-root route returned `404 page not found`** — A stale `http-proxy-middleware: ^2.x` pnpm override (added in 2.0.3 for webpack-dev-server 5) forced hpm 2 onto webpack-dev-server 6, which requires hpm 4. hpm 2 ignores the path filter, so `pnpm start` proxied SPA routes such as `/portfolio/<id>` to the backend. The override was removed. Production (nginx) was not affected
+- **jsdom ran on an unsupported undici major** — The `undici: ^7.x` override forced undici 7 onto jsdom 30, which requires `^8`. The override was removed
+- **Lint: new Biome 2.6 `noComponentHookFactories` errors** — Moved two test-only components in `FormatContext.test.js` to module scope ([#234](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/234) failed CI on this)
+
+### Changed
+- **Biome config migrated to the 2.6 schema** (`"recommended": true` → `"preset": "recommended"`)
+- **Pre-commit `biome check` now uses the project's Biome** — The hook pinned its own Biome 2.4.4, which had drifted from `frontend/package.json` and rejected the 2.6 config. It now runs `frontend/node_modules/.bin/biome`, so it always matches CI
+- **`make govulncheck` now scans against the Go version pinned in `go.mod`** — Previously it used whatever Go was installed locally, and could miss stdlib advisories when the local toolchain was newer
+- **Documented the dependency & security patching procedure** in [`docs/DEPENDENCY_UPDATES.md`](docs/DEPENDENCY_UPDATES.md), with a summary in `CLAUDE.md`
+
+### Dependency Updates
+- **Backend `go-packages` group** — `go-chi/chi/v5` 5.3.1 → 5.5.0, `pressly/goose/v3` 3.27.3 → 3.29.0, `golang.org/x/sync` 0.22.0 → 0.24.0, `modernc.org/sqlite` 1.54.0 → 1.60.1 ([#229](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/229))
+- **Frontend `javascript-packages` group (12 updates)** — `axios` 1.21.1, `react`/`react-dom` 19.3.1, `react-router-dom` 7.18.7, `vite` 8.3.8, `webpack` 5.113.0, `webpack-cli` 7.3.1, `@biomejs/biome` 2.6.9, `@playwright/test` 1.65.1, `@vitejs/plugin-react` 6.3.0, `webpack-bundle-analyzer` 5.4.3, `webpack-dev-server` 6.1.0 ([#234](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/234))
+- **Frontend majors** — `apexcharts` 5.10.4 → 8.5.0 ([#231](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/231); verified in a real browser on the overview, portfolio and fund charts), `jsdom` 29.1.1 → 30.1.3 ([#232](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/232)), `dotenv` 17.4.2 → 18.0.10 ([#233](https://github.com/ndewijer/Investment-Portfolio-Manager/pull/233))
+- **Frontend `vitest` / `@vitest/coverage-v8`** 4.1.2 → 4.1.12
+
 ## [2.0.4] - 2026-07-15
 
 Patch release fixing the fund detail chart in Safari/Firefox, the empty Portfolio field on IBKR transaction allocations, and a Go standard-library security advisory.

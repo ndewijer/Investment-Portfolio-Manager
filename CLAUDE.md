@@ -43,6 +43,22 @@ make docker-down    # Stop containers
 make docker-logs    # Follow logs
 ```
 
+## Dependency Updates & Security Patching
+
+Combining open Dependabot PRs and security alerts into one patch release follows
+[`docs/DEPENDENCY_UPDATES.md`](docs/DEPENDENCY_UPDATES.md). The short version:
+- Merge every Dependabot branch onto one `fix/dependabot-security-*` branch, resolve
+  `package.json` by hand, then regenerate `pnpm-lock.yaml` with `pnpm install`. Don't hand-merge the lockfile.
+- Go stdlib advisories: bump to the latest patch of the current Go minor in **all three** pins
+  (`backend/go.mod`, `backend/Dockerfile`, `.github/workflows/backend-ci.yml`).
+- Re-check every `pnpm.overrides` entry with `pnpm why` / `pnpm view`. Stale overrides have
+  forced old majors onto packages that require newer ones (jsdom→undici, webpack-dev-server→http-proxy-middleware).
+- Major bumps of runtime UI libraries (e.g. apexcharts) need a real-browser check with seeded
+  data. E2E runs on an empty DB and never renders a chart.
+- Ship as a patch release: bump `backend/VERSION`, `frontend/package.json`, `todo/TODO.md`, `CHANGELOG.md`.
+- The Biome pre-commit hook runs `frontend/node_modules/.bin/biome`. Keep it that way; a separately pinned hook version drifts from CI.
+- Use `/opt/homebrew/bin/gh` if `gh` isn't on PATH. Never use `--no-verify`.
+
 ## Library Documentation
 
 Always use Context7 MCP tools to resolve library IDs and get current library docs when generating code, doing setup/configuration, or referencing library/API documentation.

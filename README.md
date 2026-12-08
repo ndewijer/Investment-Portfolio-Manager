@@ -60,6 +60,7 @@ pnpm start
 
 ### Contributing
 - [Contributing](docs/CONTRIBUTING.md)
+- [Dependency & Security Patching](docs/DEPENDENCY_UPDATES.md)
 
 #### Frontend Development
 - [CSS](docs/CSS.md)
